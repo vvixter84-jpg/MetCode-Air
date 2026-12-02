@@ -1,0 +1,8 @@
+build/
+dist/
+.build-venv/
+.backend-build/
+__pycache__/
+*.pyc
+backend/meteor-backend/
+metcode.ini

@@ -1,0 +1,9 @@
+//start
+//window: 8x6
+
+// Рисуем сразу в координатах X/Y: сначала Y, потом X.
+(draw) 0y0x "A";
+(draw) 2y3x "B";
+(draw) 5y7x "C";
+
+//end

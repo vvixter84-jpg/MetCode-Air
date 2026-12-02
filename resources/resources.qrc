@@ -1,0 +1,14 @@
+<RCC>
+    <qresource prefix="/assets">
+        <file alias="app-mark.png">../assets/app-mark.png</file>
+        <file alias="app-logo.png">../assets/app-logo.png</file>
+        <file alias="meteor-mark.png">../assets/meteor-mark.png</file>
+        <file alias="metscript-mark.png">../assets/metscript-mark.png</file>
+        <file alias="app-mark-light.png">../assets/app-mark-light.png</file>
+        <file alias="meteor-mark-light.png">../assets/meteor-mark-light.png</file>
+        <file alias="metscript-mark-light.png">../assets/metscript-mark-light.png</file>
+        <file alias="close.png">../assets/close.png</file>
+        <file alias="close-hover.png">../assets/close-hover.png</file>
+        <file alias="docs/documentation.md">../docs/documentation.md</file>
+    </qresource>
+</RCC>

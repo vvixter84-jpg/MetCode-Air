@@ -1,0 +1,23 @@
+MetCode 0.2 — third-party notices
+=================================
+
+Qt 6 (QtCore, QtGui, QtWidgets, QtNetwork)
+------------------------------------------
+Copyright (C) The Qt Company Ltd.
+Licensed under the GNU Lesser General Public License v3 (LGPL-3.0).
+The application dynamically links to unmodified Qt libraries; the Qt DLLs can
+be replaced by compatible versions. See LICENSES/LGPL-3.0-only.txt.
+
+MinGW-w64 runtime (libstdc++, libgcc, libwinpthread)
+----------------------------------------------------
+GNU runtime libraries, distributed under the GPL with the GCC Runtime Library
+Exception.
+
+ICU, zlib, PCRE2, FreeType, HarfBuzz, libpng, libjpeg, GLib and other
+transitive libraries are distributed under their respective open-source
+licenses. Their license texts are available in the MSYS2 package metadata.
+
+Python runtime and PyInstaller bootloader
+-----------------------------------------
+The bundled METEOR backend uses Python 3.12 and PyInstaller.
+Python is distributed under the PSF License.

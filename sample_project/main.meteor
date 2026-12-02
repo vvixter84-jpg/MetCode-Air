@@ -1,0 +1,34 @@
+//start
+//console
+//window: 44x14
+
+(text) "METEOR v2.0 · MetCode"
+(text) "Как тебя зовут?"
+[input] -> #name
+
+#hp = (random 20-80)
+
+-if- (#name == "Arsen") {
+    (text) "Привет, создатель METEOR!"
+    #hp = 999
+} -else- {
+    (text) "Привет, странник."
+}
+
+(text) "Твой запас здоровья: "
+(text) #hp
+
+// Небольшая сцена на холсте.
++3right
++2down
+(draw) "  *  "
++1right
++1down
+(draw) " * * "
++1left
++1down
+(draw) "  *  "
+
+(text) "Нажми Ctrl+Enter или кнопку «Запустить» ещё раз."
+
+//end

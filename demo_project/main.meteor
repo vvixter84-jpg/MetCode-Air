@@ -1,0 +1,12 @@
+//start
+//console
+//window: 8x6
+
+(text) "MetCode Air 3.0"
+(text) "Координатный холст 8x6"
+
+(draw) 1y1x "★";
+(draw) 2y3x "Air";
+(draw) 0y5x ">_";
+
+//end

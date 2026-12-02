@@ -1,0 +1,27 @@
+//start
+//console
+//window: 52x16
+
+(text) "Созвездие MetCode"
+(text) "Каждый запуск рисует новую точку."
+
+#x = (random)
++5right
++3down
+(draw) "*"
++7right
++2down
+(draw) "*"
++3right
++3up
+(draw) "*"
++6left
++3down
+(draw) "*"
++2right
++2right
+(draw) "•"
+
+(text) "Готово. Открой вкладку «Холст»."
+
+//end
