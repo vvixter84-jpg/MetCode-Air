@@ -17,8 +17,6 @@ qt_add_executable(MetCode WIN32
     src/theme.h
     src/splash.cpp
     src/splash.h
-    src/projecthub.cpp
-    src/projecthub.h
     src/workspace.cpp
     src/workspace.h
     src/codeeditor.cpp
