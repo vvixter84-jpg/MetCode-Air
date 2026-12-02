@@ -181,5 +181,7 @@ private:
     bool canvasReady_ = false;
     bool terminalPlaceholder_ = false;
     QString currentRunPath_;
+    QString runSource_;
+    bool runStale_ = false;
     int runTabIndex_ = -1;
 };

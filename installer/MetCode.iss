@@ -3,7 +3,7 @@
 ; Перед сборкой выполните deploy.bat, чтобы появилась папка ..\dist\MetCode.
 
 #define MyAppName "MetCode Air"
-#define MyAppVersion "3.0.0"
+#define MyAppVersion "3.0.1"
 #define MyAppPublisher "MetCode"
 #define MyAppURL "https://github.com/"
 #define MyAppExeName "MetCode.exe"
@@ -20,7 +20,7 @@ DefaultDirName={autopf}\MetCode Air
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\dist\installer
-OutputBaseFilename=MetCodeAir-Setup-3.0.0
+OutputBaseFilename=MetCodeAir-Setup-3.0.1
 SetupIconFile=..\assets\app-icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2

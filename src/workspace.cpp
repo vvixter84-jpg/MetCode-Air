@@ -359,8 +359,11 @@ Workspace::Workspace(QWidget *parent)
     connect(runner_, &MeteorRunner::output, this,
             [this](const QString &text) { appendTerminal(text, theme_.text); });
     connect(runner_, &MeteorRunner::inputRequested, this, [this] {
-        showInput();
+        // Сначала показываем панель и вкладку терминала, потом фокусируем
+        // строку ввода: иначе переключение вкладки может украсть фокус.
+        showPanel(true);
         bottomTabs_->setCurrentIndex(0);
+        showInput();
         terminalState_->setText("Ожидает ввод");
         statusLabel_->setText("Ожидает ввод…");
     });
@@ -487,7 +490,7 @@ void Workspace::buildUi()
     connect(activityAccount, &QToolButton::clicked, this, [this] {
         QMessageBox::about(
             this, "MetCode Air",
-            "MetCode Air 3.0\n\nC++20 / Qt 6 + Python METEOR runtime\n"
+            "MetCode Air 3.0.1\n\nC++20 / Qt 6 · нативный METEOR runtime\n"
             "METEOR · MetScript\n\ncode. easy.");
     });
 
@@ -1465,6 +1468,28 @@ void Workspace::addEditorTab(const QString &path, const QString &text)
 
     connect(editor->document(), &QTextDocument::modificationChanged, this,
             [this, editor](bool) { updateTabTitle(editor); });
+    // Если во время выполнения изменить запущенный файл, старый процесс
+    // продолжит ждать ввод по старой версии кода. Останавливаем его сразу:
+    // иначе UI показывает старый [input] после того, как в редакторе уже
+    // написано (text), и кажется, что ввод «завис».
+    connect(editor, &QPlainTextEdit::textChanged, this, [this, editor] {
+        if (!running_ || runStale_ || editor != currentEditor()) {
+            return;
+        }
+        if (editor->property("filePath").toString() != currentRunPath_
+            || editor->toPlainText() == runSource_) {
+            return;
+        }
+        runStale_ = true;
+        inputRow_->setVisible(false);
+        sendButton_->setEnabled(false);
+        stopRun();
+        appendTerminal(
+            "\n■ Код изменён во время выполнения — запуск остановлен. "
+            "Запусти программу заново.\n",
+            theme_.muted);
+        statusLabel_->setText("Код изменён — запусти заново");
+    });
     connect(editor, &CodeEditor::cursorPositionInfo, this,
             [this, editor](int line, int column) {
                 if (editor == currentEditor()) {
@@ -1638,6 +1663,8 @@ void Workspace::runCurrent()
     }
     currentRunPath_ = editor->property("filePath").toString();
     runTabIndex_ = tabs_->currentIndex();
+    runSource_ = editor->toPlainText();
+    runStale_ = false;
     canvasReady_ = false;
     canvas_->clear();
     problems_->clear();
@@ -1681,10 +1708,13 @@ void Workspace::setRunningState(bool running)
 
 void Workspace::showInput()
 {
+    if (!running_ || runStale_) {
+        return;
+    }
     inputRow_->setVisible(true);
     input_->setEnabled(true);
     input_->clear();
-    input_->setFocus();
+    input_->setFocus(Qt::OtherFocusReason);
     sendButton_->setEnabled(true);
     terminalState_->setText("● Ожидает ввод");
 }
@@ -1714,9 +1744,14 @@ void Workspace::finishRun(const QString &status, double elapsed)
         statusLabel_->setText("Ошибка · " + time + " с");
         bottomTabs_->setCurrentIndex(2);
     } else if (status == "stopped") {
-        terminalState_->setText("■ Остановлено");
-        statusLabel_->setText("Остановлено");
-        appendTerminal("\n■ Выполнение остановлено.\n", theme_.muted);
+        if (runStale_) {
+            terminalState_->setText("● Код изменён");
+            statusLabel_->setText("Код изменён — запусти заново");
+        } else {
+            terminalState_->setText("■ Остановлено");
+            statusLabel_->setText("Остановлено");
+            appendTerminal("\n■ Выполнение остановлено.\n", theme_.muted);
+        }
     } else {
         terminalState_->setText("● Готово");
         statusLabel_->setText("Готово · " + time + " с");

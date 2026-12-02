@@ -14,7 +14,7 @@ deploy.bat
 Готовый установщик появится в:
 
 ```text
-dist\installer\MetCodeAir-Setup-3.0.0.exe
+dist\installer\MetCodeAir-Setup-3.0.1.exe
 ```
 
 Установщик кладёт программу в `Program Files\MetCode Air`, создаёт ярлыки

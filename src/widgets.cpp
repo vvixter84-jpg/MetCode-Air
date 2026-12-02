@@ -1,6 +1,7 @@
 #include "widgets.h"
 
 #include <QDate>
+#include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -269,6 +270,9 @@ AsciiPetWidget::AsciiPetWidget(QWidget *parent)
     petLabel_ = new QLabel;
     petLabel_->setObjectName("PetAscii");
     petLabel_->setAlignment(Qt::AlignCenter);
+    petLabel_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    // Левый отступ сдвигает весь блок котика вправо от центра карточки.
+    petLabel_->setContentsMargins(24, 0, 0, 0);
     petLabel_->setMinimumHeight(58);
     layout->addWidget(petLabel_);
 
@@ -312,8 +316,8 @@ void AsciiPetWidget::refresh()
         stateLabel_->setText("кот уснул — подвигай мышкой");
     }
     if (sleeping_) {
-        petLabel_->setText("  /\\_/\\\n ( -.- )\n  > ^ <  zZz");
+        petLabel_->setText("  /\\_/\\  \n ( -.- ) \n  > ^ <  \n   zZz   ");
     } else {
-        petLabel_->setText("  /\\_/\\\n ( o.o )\n  > ^ <");
+        petLabel_->setText("  /\\_/\\  \n ( o.o ) \n  > ^ <  ");
     }
 }

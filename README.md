@@ -20,6 +20,10 @@ MetCode Air — IDE для языка **METEOR** на C++20 / Qt 6. Теперь
 - справа: Air-панель с таймерами, временем/погодой, Ascii-питомцем и деревом
   проекта;
 - новый логотип: чёрный квадрат с зелёным градиентом и белым `>_`;
+- установщик Inno Setup и portable-сборка;
+- если изменить файл во время выполнения, старый запуск останавливается,
+  чтобы [input] не ждал данные от устаревшей версии программы.
+- новый логотип: чёрный квадрат с зелёным градиентом и белым `>_`;
 - установщик Inno Setup и portable-сборка.
 
 ### Air-виджеты
@@ -111,7 +115,7 @@ C:\Users\Admin\MetCode\MetCode.exe
 ```
 
 Архив: `C:\Users\Admin\MetCode-Windows.zip`.
-Установщик: `C:\Users\Admin\MetCodeAir-Setup-3.0.0.exe`.
+Установщик: `C:\Users\Admin\MetCodeAir-Setup-3.0.1.exe`.
 
 Можно открыть проект сразу:
 
@@ -141,7 +145,7 @@ deploy.bat
 installer\build_installer.bat
 ```
 
-Результат: `dist\installer\MetCodeAir-Setup-3.0.0.exe`.
+Результат: `dist\installer\MetCodeAir-Setup-3.0.1.exe`.
 Установщик кладёт программу в `Program Files\MetCode Air`, создаёт ярлыки
 в меню «Пуск» и (по желанию) на рабочем столе.
 

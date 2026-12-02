@@ -328,7 +328,7 @@ void MainWindow::buildMenus()
     menuAction(help, "About MetCode", this, [this] {
         QMessageBox::about(
             this, "About MetCode Air",
-            "MetCode Air 3.0\n\nC++20 / Qt 6 + Python METEOR runtime\n"
+            "MetCode Air 3.0.1\n\nC++20 / Qt 6 · нативный METEOR runtime\n"
             "METEOR · MetScript\n\ncode. easy.");
     });
 }
