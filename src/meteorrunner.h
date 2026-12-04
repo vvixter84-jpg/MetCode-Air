@@ -22,6 +22,7 @@ public:
 signals:
     void output(const QString &text);
     void inputRequested();
+    void clearTerminal();
     void canvasReady(const QStringList &rows, int width, int height);
     void problem(const QString &message, int line, int column);
     void done(const QString &status, double elapsed);
@@ -55,6 +56,7 @@ public:
 signals:
     void output(const QString &text);
     void inputRequested();
+    void clearTerminal();
     void canvasReady(const QStringList &rows, int width, int height);
     void problem(const QString &message, int line, int column);
     void finished(const QString &status, double elapsed);

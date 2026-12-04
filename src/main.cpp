@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationName("MetCode");
     QApplication::setOrganizationDomain("metcode.local");
     QApplication::setApplicationName("MetCode Air");
-    QApplication::setApplicationVersion("3.0.1");
+    QApplication::setApplicationVersion("3.1.0");
     QApplication::setWindowIcon(QIcon(":/assets/app-logo.png"));
     QApplication::setStyle("Fusion");
 

@@ -30,6 +30,11 @@ void MeteorInterpreter::execute(const Stmt &stmt)
     case Stmt::Kind::Console:
         consoleMode_ = true;
         break;
+    case Stmt::Kind::Clear:
+        if (clear_) {
+            clear_();
+        }
+        break;
     case Stmt::Kind::Window:
         createCanvas(stmt);
         break;
@@ -54,6 +59,15 @@ void MeteorInterpreter::execute(const Stmt &stmt)
     case Stmt::Kind::Assign:
         variables_.insert(stmt.name, evaluate(stmt.value));
         break;
+    case Stmt::Kind::GroupAssign: {
+        QVector<MeteorValue> values;
+        values.reserve(stmt.values.size());
+        for (const Expr &value : stmt.values) {
+            values.append(evaluate(value));
+        }
+        groups_.insert(stmt.name, values);
+        break;
+    }
     case Stmt::Kind::If: {
         const bool condition = test(stmt);
         const auto &body = condition ? stmt.thenBody : stmt.elseBody;
@@ -66,8 +80,18 @@ void MeteorInterpreter::execute(const Stmt &stmt)
     case Stmt::Kind::Draw:
         draw(stmt);
         break;
+    case Stmt::Kind::Erase:
+        erase(stmt);
+        break;
     case Stmt::Kind::Move:
         move(stmt);
+        break;
+    case Stmt::Kind::SetBlock:
+        blockBody_ = stmt.thenBody;
+        hasBlock_ = true;
+        break;
+    case Stmt::Kind::StartBlock:
+        executeBlock(stmt);
         break;
     }
 }
@@ -143,6 +167,29 @@ void MeteorInterpreter::draw(const Stmt &stmt)
     }
 }
 
+void MeteorInterpreter::erase(const Stmt &stmt)
+{
+    if (!hasCanvas_) {
+        throw MeteorError(MeteorErrorKind::Runtime,
+                          "(erase) требует //window",
+                          stmt.pos.line, stmt.pos.column);
+    }
+    if (!stmt.hasCoord) {
+        throw MeteorError(MeteorErrorKind::Runtime,
+                          "(erase) требует координату \"Xx Yy\"",
+                          stmt.pos.line, stmt.pos.column);
+    }
+    if (stmt.x < 0 || stmt.x >= width_
+        || stmt.y < 0 || stmt.y >= height_) {
+        throw MeteorError(
+            MeteorErrorKind::Runtime,
+            QString("координата %1x%2 вне холста %3x%4")
+                .arg(stmt.x).arg(stmt.y).arg(width_).arg(height_),
+            stmt.pos.line, stmt.pos.column);
+    }
+    canvas_[stmt.y][stmt.x] = QStringLiteral(" ");
+}
+
 void MeteorInterpreter::move(const Stmt &stmt)
 {
     if (!hasCanvas_) {
@@ -165,6 +212,26 @@ void MeteorInterpreter::move(const Stmt &stmt)
     cursorY_ = std::clamp(cursorY_, 0, height_ - 1);
 }
 
+void MeteorInterpreter::executeBlock(const Stmt &stmt)
+{
+    if (!hasBlock_) {
+        throw MeteorError(MeteorErrorKind::Runtime,
+                          "блок не определён: сначала нужен -setblock-",
+                          stmt.pos.line, stmt.pos.column);
+    }
+    if (blockDepth_ >= 64) {
+        throw MeteorError(MeteorErrorKind::Runtime,
+                          "слишком глубокая вложенность -startblock-",
+                          stmt.pos.line, stmt.pos.column);
+    }
+    ++blockDepth_;
+    for (const Stmt &nested : blockBody_) {
+        checkStop(nested);
+        execute(nested);
+    }
+    --blockDepth_;
+}
+
 MeteorValue MeteorInterpreter::evaluate(const Expr &expr)
 {
     switch (expr.kind) {
@@ -180,9 +247,72 @@ MeteorValue MeteorInterpreter::evaluate(const Expr &expr)
                               expr.pos.line, expr.pos.column);
         }
         return variables_.value(expr.text);
+    case Expr::Kind::Group: {
+        if (!groups_.contains(expr.text)) {
+            throw MeteorError(MeteorErrorKind::Runtime,
+                              QString("группа ##%1 не определена")
+                                  .arg(expr.text),
+                              expr.pos.line, expr.pos.column);
+        }
+        const QVector<MeteorValue> &group = groups_.value(expr.text);
+        if (!expr.hasIndex) {
+            throw MeteorError(MeteorErrorKind::Runtime,
+                              QString("у группы ##%1 нужен индекс")
+                                  .arg(expr.text),
+                              expr.pos.line, expr.pos.column);
+        }
+        if (expr.index < 0 || expr.index >= group.size()) {
+            throw MeteorError(
+                MeteorErrorKind::Runtime,
+                QString("индекс %1 вне группы ##%2 (размер %3)")
+                    .arg(expr.index).arg(expr.text).arg(group.size()),
+                expr.pos.line, expr.pos.column);
+        }
+        return group[expr.index];
+    }
     case Expr::Kind::Random: {
         std::uniform_int_distribution<int> dist(expr.low, expr.high);
         return MeteorValue::integer(dist(rng_));
+    }
+    case Expr::Kind::Binary: {
+        const MeteorValue left = evaluate(*expr.left);
+        const MeteorValue right = evaluate(*expr.right);
+        if (left.type != MeteorValue::Type::Integer
+            || right.type != MeteorValue::Type::Integer) {
+            throw MeteorError(
+                MeteorErrorKind::Runtime,
+                QString("операция %1 работает только с числами")
+                    .arg(expr.op),
+                expr.pos.line, expr.pos.column);
+        }
+        if (expr.op == "+") {
+            return MeteorValue::integer(left.number + right.number);
+        }
+        if (expr.op == "-") {
+            return MeteorValue::integer(left.number - right.number);
+        }
+        if (expr.op == "*") {
+            return MeteorValue::integer(left.number * right.number);
+        }
+        if (expr.op == "/") {
+            if (right.number == 0) {
+                throw MeteorError(MeteorErrorKind::Runtime,
+                                  "деление на ноль",
+                                  expr.pos.line, expr.pos.column);
+            }
+            return MeteorValue::integer(left.number / right.number);
+        }
+        break;
+    }
+    case Expr::Kind::Unary: {
+        const MeteorValue value = evaluate(*expr.left);
+        if (value.type != MeteorValue::Type::Integer) {
+            throw MeteorError(MeteorErrorKind::Runtime,
+                              "унарный минус работает только с числами",
+                              expr.pos.line, expr.pos.column);
+        }
+        return MeteorValue::integer(expr.op == "-" ? -value.number
+                                                   : value.number);
     }
     }
     throw MeteorError(MeteorErrorKind::Runtime, "неизвестное выражение");
@@ -190,6 +320,16 @@ MeteorValue MeteorInterpreter::evaluate(const Expr &expr)
 
 bool MeteorInterpreter::test(const Stmt &stmt)
 {
+    if (stmt.isPress) {
+        if (!press_) {
+            throw MeteorError(MeteorErrorKind::Runtime,
+                              "проверка клавиш недоступна в этом окружении",
+                              stmt.pos.line, stmt.pos.column);
+        }
+        const QString key = valueToString(evaluate(stmt.pressKey));
+        return press_(key);
+    }
+
     const MeteorValue left = evaluate(stmt.left);
     const MeteorValue right = evaluate(stmt.right);
 

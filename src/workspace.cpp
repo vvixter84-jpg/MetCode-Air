@@ -367,6 +367,8 @@ Workspace::Workspace(QWidget *parent)
         terminalState_->setText("Ожидает ввод");
         statusLabel_->setText("Ожидает ввод…");
     });
+    connect(runner_, &MeteorRunner::clearTerminal,
+            this, &Workspace::clearTerminal);
     connect(runner_, &MeteorRunner::canvasReady, this,
             [this](const QStringList &rows, int width, int height) {
                 canvas_->setCanvas(rows, width, height);
@@ -490,7 +492,8 @@ void Workspace::buildUi()
     connect(activityAccount, &QToolButton::clicked, this, [this] {
         QMessageBox::about(
             this, "MetCode Air",
-            "MetCode Air 3.0.1\n\nC++20 / Qt 6 · нативный METEOR runtime\n"
+            "MetCode Air 3.1.0 · METEOR 2.4\n\n"
+            "C++20 / Qt 6 · нативный METEOR runtime\n"
             "METEOR · MetScript\n\ncode. easy.");
     });
 
@@ -570,7 +573,7 @@ void Workspace::buildUi()
     auto *airHeader = new QHBoxLayout;
     auto *airTitle = makeLabel("METCODE AIR", "AirSection");
     airHeader->addWidget(airTitle);
-    airHeader->addWidget(makeLabel("v3", "CardBadge"));
+    airHeader->addWidget(makeLabel("v3.1", "CardBadge"));
     airHeader->addStretch();
     auto *closeAir = new QToolButton;
     closeAir->setObjectName("AirMini");

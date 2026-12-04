@@ -1,0 +1,26 @@
+//start
+//console
+//window: 10x6
+
+(text) "METEOR 2.4"
+#a = 10
+#b = 3
+(text) #a + #b * 2
+(text) (#a + #b) * 2
+##cars = red white "dark blue"
+(text) ##cars[1]
+(text) ##cars[2]
+
+-setblock- {
+    (text) "Это блок"
+    (text) "Он вызван макросом"
+}
+-startblock-
+-startblock-
+
+@ комментарий через собаку
+(draw) "2x 1y A"
+(draw) "3x 3y *"
+(erase) "2x 1y"
+-if- ([press] "w") { (text) "W нажата" } -else- { (text) "W не нажата" }
+//end

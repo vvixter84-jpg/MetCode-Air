@@ -60,7 +60,7 @@ public:
         : QSyntaxHighlighter(document), theme_(theme)
     {
         pattern_ = QRegularExpression(
-            R"((?<string>"(?:\\.|[^"\\\n])*")|(?<directive>//[ \t]*(?:start|end|console|window)\b[^\n]*)|(?<comment>//[^\n]*)|(?<keyword>-if-|-else-)|(?<builtin>\((?:text|draw|random)\b|\[input\])|(?<move>\+\d+(?:up|down|left|right)\b)|(?<variable>#[^\W\d]\w*)|(?<number>\b\d+\b)|(?<operator>==|!=|>=|<=|->|[><=])|(?<bracket>[{}()\[\]]))",
+            R"((?<string>"(?:\\.|[^"\\\n])*")|(?<directive>//[ \t]*(?:start|end|console|clear|window)\b[^\n]*)|(?<comment>//[^\n]*|@[^\n]*)|(?<keyword>-if-|-else-|-setblock-|-startblock-)|(?<builtin>(?<=\()(?:text|draw|erase|random)\b|(?<=\[)(?:input|press)(?=\]))|(?<move>\+\d+(?:up|down|left|right)\b)|(?<group>##[^\W\d]\w*)|(?<variable>#[^\W\d]\w*)|(?<number>\b\d+\b)|(?<operator>==|!=|>=|<=|->|[><=+\-*/])|(?<paren>[()])|(?<bracket>[\[\]])|(?<brace>[{}]))",
             QRegularExpression::CaseInsensitiveOption);
         buildFormats();
     }
@@ -105,16 +105,32 @@ private:
     void buildFormats()
     {
         formats_.clear();
-        make("directive", theme_.synDirective, true);
-        make("comment", theme_.synComment, false, true);
+        // Цвета новых элементов METEOR 2.4. В тёмной и светлой теме
+        // используем разные оттенки, чтобы сохранить контраст.
+        const QColor paren = theme_.dark ? QColor("#c792ea")
+                                         : QColor("#8e44ad");
+        const QColor bracket = theme_.dark ? QColor("#7bd88f")
+                                           : QColor("#1e8449");
+        const QColor variable = theme_.dark ? QColor("#6cb6ff")
+                                            : QColor("#1f6feb");
+        const QColor comment = theme_.dark ? QColor("#ff6b6b")
+                                           : QColor("#c0392b");
+        const QColor operatorColor = theme_.dark ? QColor("#f2cc60")
+                                                 : QColor("#8a6d00");
+
+        make("directive", comment, true);
+        make("comment", comment, false, true);
         make("keyword", theme_.synKeyword, true);
         make("builtin", theme_.synBuiltin, true);
         make("string", theme_.synString);
-        make("variable", theme_.synVariable);
+        make("group", variable, true);
+        make("variable", variable);
         make("number", theme_.synNumber);
-        make("operator", theme_.synOperator);
-        make("move", theme_.synMove);
-        make("bracket", theme_.synBracket);
+        make("operator", operatorColor);
+        make("move", operatorColor);
+        make("paren", paren, true);
+        make("bracket", bracket, true);
+        make("brace", theme_.synBracket);
     }
 
     Theme theme_;
@@ -122,7 +138,8 @@ private:
     QHash<QString, QTextCharFormat> formats_;
     const QStringList names_ = {
         "string", "directive", "comment", "keyword", "builtin",
-        "move", "variable", "number", "operator", "bracket"
+        "move", "group", "variable", "number", "operator",
+        "paren", "bracket", "brace"
     };
 };
 

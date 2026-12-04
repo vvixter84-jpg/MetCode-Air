@@ -1,4 +1,4 @@
-# MetCode Air 3.0 — установщик
+# MetCode Air 3.1 — установщик
 
 1. Соберите приложение:
 
@@ -14,7 +14,7 @@ deploy.bat
 Готовый установщик появится в:
 
 ```text
-dist\installer\MetCodeAir-Setup-3.0.1.exe
+dist\installer\MetCodeAir-Setup-3.1.0.exe
 ```
 
 Установщик кладёт программу в `Program Files\MetCode Air`, создаёт ярлыки

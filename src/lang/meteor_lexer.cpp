@@ -47,10 +47,16 @@ QVector<Token> MeteorLexer::tokenize()
             readCommentOrDirective();
             continue;
         }
+        if (source_[index_] == '@') {
+            skipAtComment();
+            continue;
+        }
 
         const QChar c = source_[index_];
         if (c == '"') {
             readString();
+        } else if (source_.mid(index_, 2) == "##") {
+            readGroup();
         } else if (c == '#') {
             readVariable();
         } else if (c == '(') {
@@ -108,6 +114,18 @@ QVector<Token> MeteorLexer::tokenize()
             appendToken(TokenKind::Assign, "=");
             ++index_;
             ++column_;
+        } else if (c == '+') {
+            appendToken(TokenKind::Plus, "+");
+            ++index_;
+            ++column_;
+        } else if (c == '*') {
+            appendToken(TokenKind::Star, "*");
+            ++index_;
+            ++column_;
+        } else if (c == '/') {
+            appendToken(TokenKind::Slash, "/");
+            ++index_;
+            ++column_;
         } else if (c == '-') {
             appendToken(TokenKind::Minus, "-");
             ++index_;
@@ -141,6 +159,18 @@ void MeteorLexer::skipWhitespace()
     }
 }
 
+void MeteorLexer::skipAtComment()
+{
+    // @ — комментарий до конца строки. Внутри строк он остаётся обычным
+    // символом, потому что строки разбираются раньше.
+    int lineEnd = source_.indexOf('\n', index_);
+    if (lineEnd < 0) {
+        lineEnd = source_.size();
+    }
+    column_ += lineEnd - index_;
+    index_ = lineEnd;
+}
+
 void MeteorLexer::readCommentOrDirective()
 {
     int lineEnd = source_.indexOf('\n', index_);
@@ -163,6 +193,8 @@ void MeteorLexer::readCommentOrDirective()
             appendToken(TokenKind::End);
         } else if (lower == "console") {
             appendToken(TokenKind::Console);
+        } else if (lower == "clear") {
+            appendToken(TokenKind::Clear);
         } else {
             static const QRegularExpression windowRegex(
                 "^window\\s*:\\s*(\\d+)\\s*[xх]\\s*(\\d+)$",
@@ -183,7 +215,8 @@ void MeteorLexer::readCommentOrDirective()
                 if (wordMatch.hasMatch()) {
                     const QString word = wordMatch.captured(1).toLower();
                     if (word == "start" || word == "end"
-                        || word == "console" || word == "window") {
+                        || word == "console" || word == "window"
+                        || word == "clear") {
                         error("неверный синтаксис директивы", line_, column_);
                     }
                 }
@@ -275,6 +308,28 @@ void MeteorLexer::readVariable()
     Q_UNUSED(start)
 }
 
+void MeteorLexer::readGroup()
+{
+    // ##name — группа значений. Одиночный # остаётся обычной переменной.
+    ++index_;
+    ++index_;
+    column_ += 2;
+    if (index_ >= source_.size() || !isIdentStart(source_[index_])) {
+        error("после '##' ожидается имя группы", line_, column_);
+    }
+    const int nameStart = index_;
+    while (index_ < source_.size() && isIdentPart(source_[index_])) {
+        ++index_;
+        ++column_;
+    }
+    Token token;
+    token.kind = TokenKind::Group;
+    token.text = source_.mid(nameStart, index_ - nameStart);
+    token.line = line_;
+    token.column = column_ - token.text.size();
+    tokens_.append(token);
+}
+
 void MeteorLexer::readNumber()
 {
     const int start = index_;
@@ -327,6 +382,18 @@ bool MeteorLexer::readKeyword()
         appendToken(TokenKind::Else, source_.mid(index_, 6));
         index_ += 6;
         column_ += 6;
+        return true;
+    }
+    if (source_.mid(index_, 10).toLower() == "-setblock-") {
+        appendToken(TokenKind::SetBlock, source_.mid(index_, 10));
+        index_ += 10;
+        column_ += 10;
+        return true;
+    }
+    if (source_.mid(index_, 12).toLower() == "-startblock-") {
+        appendToken(TokenKind::StartBlock, source_.mid(index_, 12));
+        index_ += 12;
+        column_ += 12;
         return true;
     }
     return false;

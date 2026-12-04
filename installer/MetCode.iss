@@ -1,11 +1,11 @@
-; Inno Setup 6 — установщик MetCode Air 3.0
+; Inno Setup 6 — установщик MetCode Air 3.1 / METEOR 2.4
 ; Сборка: открыть этот файл в Inno Setup Compiler или запустить build_installer.bat
 ; Перед сборкой выполните deploy.bat, чтобы появилась папка ..\dist\MetCode.
 
 #define MyAppName "MetCode Air"
-#define MyAppVersion "3.0.1"
+#define MyAppVersion "3.1.0"
 #define MyAppPublisher "MetCode"
-#define MyAppURL "https://github.com/"
+#define MyAppURL "https://github.com/vvixter84-jpg/MetCode-Air"
 #define MyAppExeName "MetCode.exe"
 
 [Setup]
@@ -20,7 +20,7 @@ DefaultDirName={autopf}\MetCode Air
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\dist\installer
-OutputBaseFilename=MetCodeAir-Setup-3.0.1
+OutputBaseFilename=MetCodeAir-Setup-3.1.0
 SetupIconFile=..\assets\app-icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2

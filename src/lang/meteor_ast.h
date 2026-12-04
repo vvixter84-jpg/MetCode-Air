@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <memory>
 #include <vector>
 
 #include "meteor_error.h"
@@ -11,15 +12,29 @@ struct SourcePos {
     int column = 1;
 };
 
-// Выражение METEOR: строка, целое число, переменная или (random ...).
+// Выражение METEOR: литерал, переменная, группа, random,
+// бинарная/унарная математическая операция.
 struct Expr {
-    enum class Kind { String, Integer, Variable, Random };
+    enum class Kind {
+        String,
+        Integer,
+        Variable,
+        Group,
+        Random,
+        Binary,
+        Unary
+    };
 
     Kind kind = Kind::String;
-    QString text;       // строковый литерал или имя переменной
+    QString text;       // строковый литерал, имя переменной или группы
     int number = 0;     // целое значение
     int low = 0;        // границы random
     int high = 100;
+    QString op;         // оператор бинарного/унарного выражения
+    std::shared_ptr<Expr> left;
+    std::shared_ptr<Expr> right;
+    bool hasIndex = false;
+    int index = 0;      // индекс элемента группы
     SourcePos pos;
 };
 
@@ -27,13 +42,18 @@ struct Expr {
 struct Stmt {
     enum class Kind {
         Console,
+        Clear,
         Window,
         Text,
         Input,
         Assign,
+        GroupAssign,
         If,
         Draw,
-        Move
+        Erase,
+        Move,
+        SetBlock,
+        StartBlock
     };
 
     Kind kind = Kind::Console;
@@ -42,6 +62,7 @@ struct Stmt {
     Expr value;
     Expr left;
     Expr right;
+    Expr pressKey;
     QString op;
     QString name;
     QString direction;
@@ -49,8 +70,10 @@ struct Stmt {
     int number = 0;   // ширина окна / количество шагов
     int number2 = 0;  // высота окна
     bool hasElse = false;
+    bool isPress = false;
     std::vector<Stmt> thenBody;
     std::vector<Stmt> elseBody;
+    std::vector<Expr> values; // значения группы ##name = ...
 
     bool hasCoord = false;
     int x = 0;

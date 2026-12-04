@@ -9,12 +9,16 @@ enum class TokenKind {
     Start,
     End,
     Console,
+    Clear,
     Window,
     If,
     Else,
+    SetBlock,
+    StartBlock,
     String,
     Number,
     Variable,
+    Group,
     Identifier,
     LParen,
     RParen,
@@ -25,7 +29,10 @@ enum class TokenKind {
     Assign,
     Arrow,
     Compare,
+    Plus,
     Minus,
+    Star,
+    Slash,
     Move,
     Coord,
     Semicolon,
@@ -54,9 +61,11 @@ public:
 
 private:
     void skipWhitespace();
+    void skipAtComment();
     void readCommentOrDirective();
     void readString();
     void readVariable();
+    void readGroup();
     void readNumber();
     bool readCoord();
     bool readKeyword();

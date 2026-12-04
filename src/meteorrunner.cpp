@@ -7,6 +7,53 @@
 #include <QMutexLocker>
 #include <QThread>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+namespace {
+
+#ifdef Q_OS_WIN
+int virtualKeyFor(const QString &key)
+{
+    const QString lower = key.toLower();
+    if (lower == "space") return VK_SPACE;
+    if (lower == "enter" || lower == "return") return VK_RETURN;
+    if (lower == "tab") return VK_TAB;
+    if (lower == "esc" || lower == "escape") return VK_ESCAPE;
+    if (lower == "left") return VK_LEFT;
+    if (lower == "right") return VK_RIGHT;
+    if (lower == "up") return VK_UP;
+    if (lower == "down") return VK_DOWN;
+    if (lower == "shift") return VK_SHIFT;
+    if (lower == "ctrl" || lower == "control") return VK_CONTROL;
+    if (lower == "alt") return VK_MENU;
+    if (lower.size() == 1) {
+        // VkKeyScanW учитывает текущую раскладку клавиатуры.
+        const SHORT scan = VkKeyScanW(lower.at(0).unicode());
+        if (scan != -1) {
+            return scan & 0xff;
+        }
+    }
+    return 0;
+}
+#endif
+
+bool keyIsPressed(const QString &key)
+{
+#ifdef Q_OS_WIN
+    // MetCode — GUI-приложение без консоли, поэтому _kbhit/_getch здесь
+    // не подходят. GetAsyncKeyState даёт неблокирующее состояние клавиши.
+    const int vk = virtualKeyFor(key);
+    return vk != 0 && (GetAsyncKeyState(vk) & 0x8000) != 0;
+#else
+    Q_UNUSED(key)
+    return false;
+#endif
+}
+
+} // namespace
+
 MeteorWorker::MeteorWorker(QString source, QObject *parent)
     : QThread(parent), source_(std::move(source))
 {
@@ -44,6 +91,10 @@ void MeteorWorker::run()
             }
         });
         interpreter.setStopRequested([this] { return stop_.load(); });
+        interpreter.setPress([](const QString &key) {
+            return keyIsPressed(key);
+        });
+        interpreter.setClear([this] { emit clearTerminal(); });
         interpreter.setInput([this]() {
             emit inputRequested();
             QMutexLocker locker(&inputMutex_);
@@ -113,6 +164,8 @@ void MeteorRunner::run(const QString &source)
             this, &MeteorRunner::output);
     connect(worker, &MeteorWorker::inputRequested,
             this, &MeteorRunner::inputRequested);
+    connect(worker, &MeteorWorker::clearTerminal,
+            this, &MeteorRunner::clearTerminal);
     connect(worker, &MeteorWorker::canvasReady,
             this, &MeteorRunner::canvasReady);
     connect(worker, &MeteorWorker::problem,

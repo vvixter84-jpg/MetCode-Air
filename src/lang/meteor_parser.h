@@ -23,10 +23,18 @@ private:
     Stmt parseCall(const Token &opening);
     Stmt parseInput(const Token &opening);
     Stmt parseAssignment(const Token &variable);
+    Stmt parseGroupAssignment(const Token &group);
     Stmt parseIf(const Token &token);
     std::vector<Stmt> parseBlock();
     Expr parseValue();
+    Expr parseExpression();
+    Expr parseTerm();
+    Expr parseFactor();
+    Expr parsePrimary();
+    Expr parseGroupValue();
     Expr parseRandom(const Token &opening);
+    bool parseCoordString(const Expr &expr, int &x, int &y,
+                          QString &rest) const;
     [[noreturn]] void error(const Token &token, const QString &message) const;
 
     QVector<Token> tokens_;

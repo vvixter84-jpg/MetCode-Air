@@ -152,10 +152,10 @@ WelcomePage::WelcomePage(QWidget *parent)
     right->addWidget(makeLabel("Announcements", "WelcomeSection"));
     right->addSpacing(4);
     right->addWidget(makeLabel(
-        "MetCode Air 3.0 · Monochrome themes",
+        "MetCode Air 3.1 · METEOR 2.4",
         "ProjectName"));
     right->addWidget(makeLabel(
-        "Добавлены полностью чёрно-белая и бело-чёрная темы.",
+        "Математика, группы, макросы, [press], //clear и новые координаты X/Y.",
         "Muted"));
     right->addSpacing(8);
     right->addWidget(makeLabel(
