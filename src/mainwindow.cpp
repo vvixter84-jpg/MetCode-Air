@@ -9,6 +9,7 @@
 #include <QCloseEvent>
 #include <QCoreApplication>
 #include <QCursor>
+#include <QDate>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -328,7 +329,7 @@ void MainWindow::buildMenus()
     menuAction(help, "About MetCode", this, [this] {
         QMessageBox::about(
             this, "About MetCode Air",
-            "MetCode Air 3.1.0 · METEOR 2.4\n\n"
+            "MetCode Air 3.2.0 · METEOR 2.4\n\n"
             "C++20 / Qt 6 · нативный METEOR runtime\n"
             "METEOR · MetScript\n\ncode. easy.");
     });
@@ -345,13 +346,28 @@ void MainWindow::buildThemeMenu()
         swatch.fill(Qt::transparent);
         QPainter painter(&swatch);
         painter.setRenderHint(QPainter::Antialiasing);
-        painter.setBrush(theme.accent);
         painter.setPen(Qt::NoPen);
-        painter.drawRoundedRect(1, 1, 12, 12, 6, 6);
+        if (theme.live) {
+            // Новогодняя тема — зелёный/красный кружок.
+            painter.setBrush(theme.accent);
+            painter.drawPie(QRectF(1, 1, 12, 12), 90 * 16, 180 * 16);
+            painter.setBrush(theme.accentAlt);
+            painter.drawPie(QRectF(1, 1, 12, 12), 270 * 16, 180 * 16);
+        } else {
+            painter.setBrush(theme.accent);
+            painter.drawRoundedRect(1, 1, 12, 12, 6, 6);
+        }
         painter.end();
-        auto *action = themeMenu_->addAction(QIcon(swatch), theme.name);
+        QString label = theme.name;
+        if (theme.live) {
+            label += QString::fromUtf8("   ❄  LIVE");
+        }
+        auto *action = themeMenu_->addAction(QIcon(swatch), label);
         action->setCheckable(true);
         action->setData(i);
+        if (theme.live) {
+            action->setToolTip("Сезонная тема с падающим снегом");
+        }
         themeGroup_->addAction(action);
         connect(action, &QAction::triggered, this,
                 [this, i] {
@@ -369,7 +385,7 @@ void MainWindow::showThemeMenu()
 void MainWindow::loadSettings()
 {
     QSettings settings = makeSettings();
-    const QString themeId = settings.value("theme", "carbon").toString();
+    const QString themeId = settings.value("theme", "newyear").toString();
     themeIndex_ = 0;
     for (int i = 0; i < themes_.size(); ++i) {
         if (themes_[i].id == themeId) {
@@ -464,6 +480,11 @@ void MainWindow::setLiveTheme(bool enabled)
 void MainWindow::applyLiveTheme()
 {
     if (!liveTheme_) {
+        return;
+    }
+    // В декабре Live Theme выбирает новогоднюю тему со снегом.
+    if (QDate::currentDate().month() == 12) {
+        setThemeById("newyear");
         return;
     }
     // Утром — свежая мята, днём — фирменный Carbon,

@@ -104,6 +104,7 @@ Theme makeDark(const QString &id, const QString &name,
     t.accentHover = QColor(accentSoft);
     t.accentLight = mix(t.accent, QColor("#ffffff"), 0.38);
     t.accentDark = mix(t.accent, t.bg, 0.42);
+    t.accentAlt = t.accent;
     t.onAccent = QColor("#04120a");
     t.selection = mix(t.surface, t.accent, 0.24);
     t.editor = t.surface;
@@ -250,9 +251,37 @@ Theme makeInverse()
     return t;
 }
 
+Theme makeNewYear()
+{
+    // Тёмная еловая тема с белым снегом и красно-зелёными акцентами.
+    Theme t = makeDark("newyear", "New Year",
+                       "#05100a", "#081a11", "#0c2417",
+                       "#f3fff7", "#8fb8a0", "#39d47a", "#1eaa5d",
+                       "#b9ffd0");
+    t.live = true;
+    t.accentAlt = QColor("#ff4f63");
+    t.accentHover = QColor("#58eb95");
+    t.accentLight = mix(t.accent, QColor("#ffffff"), 0.42);
+    t.accentDark = mix(t.accent, t.bg, 0.46);
+    t.selection = mix(t.surface, t.accent, 0.28);
+    t.grid = mix(t.bg, t.accent, 0.19);
+    t.error = QColor("#ff6574");
+    t.warning = QColor("#ffd166");
+    t.synDirective = QColor("#ff6b7a");
+    t.synKeyword = QColor("#ff6b7a");
+    t.synBuiltin = QColor("#6cff9f");
+    t.synString = QColor("#b9ffd0");
+    t.synVariable = QColor("#8fc9ff");
+    t.synNumber = QColor("#ff9a7a");
+    t.synOperator = QColor("#ffd166");
+    t.synMove = QColor("#ffd166");
+    return t;
+}
+
 QList<Theme> all()
 {
     QList<Theme> themes = {
+        makeNewYear(),
         makeDark("carbon", "Carbon", "#040705", "#080c09", "#0d120f",
                  "#e8f3ea", "#7f9084", "#37e27a", "#1c9e56", "#9ed7a4"),
         makeDark("matrix", "Matrix", "#000400", "#020902", "#051005",
@@ -430,7 +459,7 @@ QToolButton#Activity:hover {
     background: @HOVER@;
 }
 QFrame#StatusBar {
-    background: @ACCENT_GRADIENT@;
+    background: @STATUS_GRADIENT@;
     border: none;
 }
 QLabel#StatusText {
@@ -548,7 +577,7 @@ QLabel#ProjectName {
     font-weight: 600;
 }
 QLabel#CardBadge {
-    color: @ACCENT@;
+    color: @BADGE@;
     font-size: 7pt;
     font-weight: 700;
 }
@@ -795,6 +824,8 @@ QToolTip {
         {"@SURFACEALT@", t.surfaceAlt}, {"@HOVER@", t.hover},
         {"@BORDER@", t.border}, {"@TEXT@", t.text}, {"@MUTED@", t.muted},
         {"@DIM@", t.dim}, {"@ACCENT@", t.accent},
+        {"@ACCENTALT@", t.accentAlt},
+        {"@BADGE@", t.live ? t.accentAlt : t.accent},
         {"@ACCENTHOVER@", t.accentHover}, {"@ONACCENT@", t.onAccent},
         {"@SELECTION@", t.selection}, {"@ERROR@", t.error},
     };
@@ -806,6 +837,18 @@ QToolTip {
         .arg(t.accentLight.name(QColor::HexRgb),
              t.accentDark.name(QColor::HexRgb));
     qss.replace("@ACCENT_GRADIENT@", accentGradient);
+
+    // В новогодней теме полоса статуса переходит от зелёного к красному.
+    QString statusGradient = accentGradient;
+    if (t.live) {
+        statusGradient = QString(
+            "qlineargradient(x1:0, y1:0, x2:1, y2:0, "
+            "stop:0 %1, stop:0.55 %2, stop:1 %3)")
+            .arg(t.accentLight.name(QColor::HexRgb),
+                 t.accent.name(QColor::HexRgb),
+                 t.accentAlt.name(QColor::HexRgb));
+    }
+    qss.replace("@STATUS_GRADIENT@", statusGradient);
     return qss;
 }
 

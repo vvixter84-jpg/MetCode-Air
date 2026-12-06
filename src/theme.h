@@ -8,6 +8,7 @@ struct Theme {
     QString id;
     QString name;
     bool dark = true;
+    bool live = false;       // сезонная/анимированная тема с пометкой LIVE
 
     QColor bg;
     QColor panel;
@@ -22,6 +23,7 @@ struct Theme {
     QColor accentHover;
     QColor accentLight;
     QColor accentDark;
+    QColor accentAlt;        // второй акцент: красный для New Year
     QColor onAccent;
     QColor selection;
     QColor editor;

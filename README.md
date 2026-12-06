@@ -1,4 +1,4 @@
-# MetCode Air 3.1 — C++ / Qt 6 · METEOR 2.4
+# MetCode Air 3.2 — C++ / Qt 6 · METEOR 2.4
 
 MetCode Air — IDE для языка **METEOR** на C++20 / Qt 6. Интерфейс и сам язык
 работают в одном нативном приложении: Python и `meteor-backend.exe` для
@@ -10,8 +10,11 @@ MetCode Air — IDE для языка **METEOR** на C++20 / Qt 6. Интерф
 
 ![Workspace](screenshot-workspace.png)
 
-## Что нового в 3.1 / METEOR 2.4
+## Что нового в 3.2 / METEOR 2.4
 
+- **New Year** — первая тема в списке, с меткой **LIVE**, падающим снегом
+  и красно-зелёными акцентами;
+- в декабре **View → Live Theme** автоматически включает новогоднюю тему;
 - **математика**: `+`, `-`, `*`, `/`, переменные и скобки;
 - **группы**: `##cars = red white` и доступ `##cars[0]`;
 - **проверка клавиш**: `-if- ([press] "w") { ... }`;
@@ -93,12 +96,15 @@ MeteorRunner          QThread + сигналы для UI
 
 ### Темы
 
-17 встроенных тем: Carbon, Matrix, Emerald, Mint, Forest, Lime, Ocean,
-Glacier, Violet, Magenta, Crimson, Ember, Gold, Graphite,
-**Black / White**, **White / Black**, Paper.
+18 встроенных тем: **New Year ❄ LIVE**, Carbon, Matrix, Emerald, Mint,
+Forest, Lime, Ocean, Glacier, Violet, Magenta, Crimson, Ember, Gold,
+Graphite, **Black / White**, **White / Black**, Paper.
 
+- **New Year** — первая тема, тёмно-еловая, с падающим снегом,
+  красно-зелёными акцентами и меткой **LIVE** в меню;
 - **View → Theme** — ручной выбор;
-- **View → Live Theme** — утро Mint, день Carbon, вечер Forest, ночь Graphite;
+- **View → Live Theme** — в декабре включает New Year, в остальное время
+  утро Mint, день Carbon, вечер Forest, ночь Graphite;
 - **Custom Themes** — `themes.ini` рядом с `MetCode.exe`.
   Пример: `themes.example.ini`.
 
@@ -133,7 +139,7 @@ C:\Users\Admin\MetCode\MetCode.exe
 ```
 
 Архив: `C:\Users\Admin\MetCode-Windows.zip`.
-Установщик: `C:\Users\Admin\MetCodeAir-Setup-3.1.0.exe`.
+Установщик: `C:\Users\Admin\MetCodeAir-Setup-3.2.0.exe`.
 
 Можно открыть проект сразу:
 
@@ -163,7 +169,7 @@ deploy.bat
 installer\build_installer.bat
 ```
 
-Результат: `dist\installer\MetCodeAir-Setup-3.1.0.exe`.
+Результат: `dist\installer\MetCodeAir-Setup-3.2.0.exe`.
 Установщик кладёт программу в `Program Files\MetCode Air`, создаёт ярлыки
 в меню «Пуск» и (по желанию) на рабочем столе.
 

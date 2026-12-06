@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(MetCode VERSION 3.1.0 LANGUAGES CXX)
+project(MetCode VERSION 3.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,8 @@ qt_add_executable(MetCode WIN32
     src/theme.h
     src/splash.cpp
     src/splash.h
+    src/snowoverlay.cpp
+    src/snowoverlay.h
     src/workspace.cpp
     src/workspace.h
     src/codeeditor.cpp

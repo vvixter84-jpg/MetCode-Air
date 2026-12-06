@@ -152,10 +152,10 @@ WelcomePage::WelcomePage(QWidget *parent)
     right->addWidget(makeLabel("Announcements", "WelcomeSection"));
     right->addSpacing(4);
     right->addWidget(makeLabel(
-        "MetCode Air 3.1 · METEOR 2.4",
+        "MetCode Air 3.2 · New Year",
         "ProjectName"));
     right->addWidget(makeLabel(
-        "Математика, группы, макросы, [press], //clear и новые координаты X/Y.",
+        "Первая тема с падающим снегом, красно-зелёными акцентами и меткой LIVE.",
         "Muted"));
     right->addSpacing(8);
     right->addWidget(makeLabel(

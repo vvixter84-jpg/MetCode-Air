@@ -23,6 +23,7 @@ class QSplitter;
 class QWidget;
 class CodeEditor;
 class MeteorRunner;
+class SnowOverlay;
 class WelcomePage;
 class TimersWidget;
 class TimeWeatherWidget;
@@ -88,6 +89,7 @@ signals:
 
 protected:
     void closeEvent(QCloseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
@@ -176,6 +178,7 @@ private:
     QLabel *topLogo_ = nullptr;
     QLabel *terminalState_ = nullptr;
     MeteorRunner *runner_ = nullptr;
+    SnowOverlay *snow_ = nullptr;
 
     bool running_ = false;
     bool canvasReady_ = false;

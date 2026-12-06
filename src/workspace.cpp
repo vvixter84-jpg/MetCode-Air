@@ -3,6 +3,7 @@
 #include "codeeditor.h"
 #include "logo.h"
 #include "meteorrunner.h"
+#include "snowoverlay.h"
 #include "welcome.h"
 
 #include <QApplication>
@@ -355,6 +356,13 @@ Workspace::Workspace(QWidget *parent)
     setObjectName("Workspace");
     buildUi();
 
+    // Снег — отдельный прозрачный слой поверх интерфейса. Он не принимает
+    // мышь и включается только для сезонной темы New Year.
+    snow_ = new SnowOverlay(this);
+    snow_->setGeometry(rect());
+    snow_->setActive(theme_.live);
+    snow_->raise();
+
     runner_ = new MeteorRunner(this);
     connect(runner_, &MeteorRunner::output, this,
             [this](const QString &text) { appendTerminal(text, theme_.text); });
@@ -492,7 +500,7 @@ void Workspace::buildUi()
     connect(activityAccount, &QToolButton::clicked, this, [this] {
         QMessageBox::about(
             this, "MetCode Air",
-            "MetCode Air 3.1.0 · METEOR 2.4\n\n"
+            "MetCode Air 3.2.0 · METEOR 2.4\n\n"
             "C++20 / Qt 6 · нативный METEOR runtime\n"
             "METEOR · MetScript\n\ncode. easy.");
     });
@@ -573,7 +581,7 @@ void Workspace::buildUi()
     auto *airHeader = new QHBoxLayout;
     auto *airTitle = makeLabel("METCODE AIR", "AirSection");
     airHeader->addWidget(airTitle);
-    airHeader->addWidget(makeLabel("v3.1", "CardBadge"));
+    airHeader->addWidget(makeLabel("v3.2", "CardBadge"));
     airHeader->addStretch();
     auto *closeAir = new QToolButton;
     closeAir->setObjectName("AirMini");
@@ -1292,6 +1300,13 @@ void Workspace::setTheme(const Theme &theme)
     if (welcome_) {
         welcome_->setTheme(theme);
     }
+    if (snow_) {
+        snow_->setGeometry(rect());
+        snow_->setActive(theme.live);
+        if (theme.live) {
+            snow_->raise();
+        }
+    }
     for (int i = 0; i < tabs_->count(); ++i) {
         if (auto *editor = qobject_cast<CodeEditor *>(tabs_->widget(i))) {
             applyEditorTheme(editor);
@@ -1790,6 +1805,17 @@ void Workspace::gotoLine(int line, int column)
     editor->setTextCursor(cursor);
     editor->centerCursor();
     editor->setFocus();
+}
+
+void Workspace::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    if (snow_) {
+        snow_->setGeometry(rect());
+        if (snow_->isActive()) {
+            snow_->raise();
+        }
+    }
 }
 
 bool Workspace::eventFilter(QObject *watched, QEvent *event)
